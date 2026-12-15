@@ -1,0 +1,490 @@
+{
+  "timestamp_utc": "2026-12-14T01:19:06Z",
+  "primary_backbone_locked": "Qwen/Qwen4-35B-A3B",
+  "secondary_reference": "Qwen/Qwen3.6-35B-A3B",
+  "selected_model": "Qwen/Qwen4-35B-A3B",
+  "selected_gpu": "H200",
+  "gpu_vram_gb": 141,
+  "ple_ngram_path": "ple.ple_embedding.ngram_embedding",
+  "pinned_cpu_ngram_offload_enabled": true,
+  "eval_seq_lens": [
+    1024,
+    4096,
+    8192,
+    16384,
+    32768
+  ],
+  "multi_step_loss_steps": 25,
+  "timing_repeats": 5,
+  "prediction_p1_thresholds": {
+    "min_geomean_speedup_4mad": 1.5,
+    "or_min_hbm_reduction_frac": 0.25,
+    "max_step1_grad_norm_rel_err": 0.001,
+    "max_output_kl_div": 0.0001,
+    "max_25step_loss_mean_rel_delta": 0.005,
+    "require_exact_batch_digests_sha256": true
+  },
+  "tier1_static_audit": {
+    "passed": true,
+    "violation_codes": [],
+    "violations": []
+  },
+  "execution": {
+    "mode": "synthetic_cpu_verification",
+    "cost_usd": 0.0,
+    "cartography_top_findings": [
+      {
+        "category": "python_loop_expert_dispatch",
+        "name": "Qwen4SparseMoeBlock (layers.0.mlp): Python for-loop expert dispatch",
+        "severity_score": 110.0,
+        "peak_bytes": 0,
+        "call_count": 627,
+        "cpu_time_us": 2400.905999999962,
+        "device_time_us": 0.0,
+        "shapes": [
+          [
+            2,
+            64,
+            64
+          ],
+          [
+            64,
+            64
+          ],
+          [
+            128,
+            64
+          ],
+          [
+            4,
+            64
+          ]
+        ],
+        "recommended_patch": "GroupedExpertMoEDispatch",
+        "evidence": {
+          "module": "layers.0.mlp",
+          "class_name": "Qwen4SparseMoeBlock",
+          "lineno": 32,
+          "loop_targets": [
+            "expert_idx"
+          ],
+          "iter_tokens": [
+            "expert_hit"
+          ],
+          "measured_matmul_launches": 627
+        }
+      },
+      {
+        "category": "peak_tensor_alloc",
+        "name": "lm_head output allocation (torch.float32 [2, 64, 2048])",
+        "severity_score": 105.0,
+        "peak_bytes": 1048576,
+        "call_count": 1,
+        "cpu_time_us": 0.0,
+        "device_time_us": 0.0,
+        "shapes": [
+          [
+            2,
+            64,
+            2048
+          ]
+        ],
+        "recommended_patch": "SupervisedChunkedCrossEntropy",
+        "evidence": {
+          "module": "lm_head",
+          "dtype": "torch.float32",
+          "is_logit_peak": true,
+          "is_hyper_stream": false
+        }
+      },
+      {
+        "category": "peak_tensor_alloc",
+        "name": "aten::mm profiler memory peak",
+        "severity_score": 85.64385618977472,
+        "peak_bytes": 1310720,
+        "call_count": 10,
+        "cpu_time_us": 379.5040000000015,
+        "device_time_us": 0.0,
+        "shapes": [
+          [
+            8192,
+            4
+          ],
+          [
+            4,
+            4
+          ]
+        ],
+        "recommended_patch": "SupervisedChunkedCrossEntropy",
+        "evidence": {
+          "op": "aten::mm",
+          "reported_mem_bytes": 1310720,
+          "has_vocab_dim": true
+        }
+      },
+      {
+        "category": "peak_tensor_alloc",
+        "name": "aten::resolve_conj profiler memory peak",
+        "severity_score": 85.0,
+        "peak_bytes": 1048576,
+        "call_count": 2,
+        "cpu_time_us": 0.04199999999946158,
+        "device_time_us": 0.0,
+        "shapes": [
+          [
+            128,
+            2048
+          ]
+        ],
+        "recommended_patch": "SupervisedChunkedCrossEntropy",
+        "evidence": {
+          "op": "aten::resolve_conj",
+          "reported_mem_bytes": 0,
+          "has_vocab_dim": true
+        }
+      },
+      {
+        "category": "peak_tensor_alloc",
+        "name": "aten::slice profiler memory peak",
+        "severity_score": 85.0,
+        "peak_bytes": 1048576,
+        "call_count": 2,
+        "cpu_time_us": 8.376000000002023,
+        "device_time_us": 0.0,
+        "shapes": [
+          [
+            2,
+            64,
+            2048
+          ]
+        ],
+        "recommended_patch": "SupervisedChunkedCrossEntropy",
+        "evidence": {
+          "op": "aten::slice",
+          "reported_mem_bytes": 0,
+          "has_vocab_dim": true
+        }
+      }
+    ],
+    "patch_summary": {
+      "has_triton": false,
+      "chunk_rows": 64,
+      "hyper_connection_sites": 4,
+      "grouped_moe_layers": 2,
+      "fused_lora_modules": 32,
+      "ngram_offload_path": "ple.ple_embedding.ngram_embedding",
+      "ngram_offload_bytes": 1048576,
+      "selective_gc_layers": 2
+    },
+    "tier1_audit": {
+      "passed": true,
+      "violation_codes": [],
+      "violations": []
+    },
+    "tier2_fuzz": {
+      "passed": true,
+      "cases": [
+        {
+          "name": "ragged_seq_17",
+          "passed": true,
+          "loss_abs_err": 0.0,
+          "grad_rel_err": 3.1914434635043714e-07,
+          "detail": "worst_module=layers.0.moe_hyper"
+        },
+        {
+          "name": "ragged_seq_65",
+          "passed": true,
+          "loss_abs_err": 0.0,
+          "grad_rel_err": 1.2883903813936044e-07,
+          "detail": "worst_module=layers.0.attn_hyper"
+        },
+        {
+          "name": "ragged_seq_129",
+          "passed": true,
+          "loss_abs_err": 0.0,
+          "grad_rel_err": 1.1485650927879691e-07,
+          "detail": "worst_module=layers.0.self_attn.q_proj"
+        },
+        {
+          "name": "mask_all_neg100",
+          "passed": true,
+          "loss_abs_err": 0.0,
+          "grad_rel_err": 0.0,
+          "detail": "0 supervised tokens -> finite 0.0 loss and finite zero grads"
+        },
+        {
+          "name": "mask_single_supervised_token",
+          "passed": true,
+          "loss_abs_err": 0.0,
+          "grad_rel_err": 4.944712488881722e-07,
+          "detail": "worst_module=layers.1.self_attn.k_proj"
+        },
+        {
+          "name": "deterministic_rng_seed_invariance",
+          "passed": true,
+          "loss_abs_err": 0.0,
+          "grad_rel_err": 0.0,
+          "detail": "Bitwise repeatability under fixed torch.manual_seed"
+        }
+      ]
+    },
+    "tier3_bisection": {
+      "passed": true,
+      "bitmask_records": [
+        {
+          "bitmask": 0,
+          "enabled_patches": [],
+          "batch_digest_sha256": "b8b5a674b1fa3e7e3e6e5bcef7289b5d283d1e85d6932a2d9d8b66592273b477",
+          "digest_matched": true,
+          "step1_loss": 7.88262414932251,
+          "max_module_grad_norm_rel_err": 0.0,
+          "worst_module": "",
+          "output_kl_div": 0.0,
+          "passed": true
+        },
+        {
+          "bitmask": 1,
+          "enabled_patches": [
+            "supervised_chunked_ce"
+          ],
+          "batch_digest_sha256": "b8b5a674b1fa3e7e3e6e5bcef7289b5d283d1e85d6932a2d9d8b66592273b477",
+          "digest_matched": true,
+          "step1_loss": 7.88262414932251,
+          "max_module_grad_norm_rel_err": 9.292338095779653e-08,
+          "worst_module": "layers.1.mlp.experts.1.up_proj",
+          "output_kl_div": 0.0,
+          "passed": true
+        },
+        {
+          "bitmask": 2,
+          "enabled_patches": [
+            "fused_hyper_connection"
+          ],
+          "batch_digest_sha256": "b8b5a674b1fa3e7e3e6e5bcef7289b5d283d1e85d6932a2d9d8b66592273b477",
+          "digest_matched": true,
+          "step1_loss": 7.88262414932251,
+          "max_module_grad_norm_rel_err": 4.6362804953407925e-07,
+          "worst_module": "layers.0.moe_hyper",
+          "output_kl_div": 0.0,
+          "passed": true
+        },
+        {
+          "bitmask": 3,
+          "enabled_patches": [
+            "supervised_chunked_ce",
+            "fused_hyper_connection"
+          ],
+          "batch_digest_sha256": "b8b5a674b1fa3e7e3e6e5bcef7289b5d283d1e85d6932a2d9d8b66592273b477",
+          "digest_matched": true,
+          "step1_loss": 7.88262414932251,
+          "max_module_grad_norm_rel_err": 5.804271507399673e-07,
+          "worst_module": "layers.0.attn_hyper",
+          "output_kl_div": 0.0,
+          "passed": true
+        },
+        {
+          "bitmask": 4,
+          "enabled_patches": [
+            "grouped_moe_and_fused_lora"
+          ],
+          "batch_digest_sha256": "b8b5a674b1fa3e7e3e6e5bcef7289b5d283d1e85d6932a2d9d8b66592273b477",
+          "digest_matched": true,
+          "step1_loss": 7.88262414932251,
+          "max_module_grad_norm_rel_err": 1.0062860176064344e-07,
+          "worst_module": "layers.0.moe_norm",
+          "output_kl_div": 0.0,
+          "passed": true
+        },
+        {
+          "bitmask": 5,
+          "enabled_patches": [
+            "supervised_chunked_ce",
+            "grouped_moe_and_fused_lora"
+          ],
+          "batch_digest_sha256": "b8b5a674b1fa3e7e3e6e5bcef7289b5d283d1e85d6932a2d9d8b66592273b477",
+          "digest_matched": true,
+          "step1_loss": 7.88262414932251,
+          "max_module_grad_norm_rel_err": 9.292338095779653e-08,
+          "worst_module": "layers.1.mlp.experts.1.up_proj",
+          "output_kl_div": 0.0,
+          "passed": true
+        },
+        {
+          "bitmask": 6,
+          "enabled_patches": [
+            "fused_hyper_connection",
+            "grouped_moe_and_fused_lora"
+          ],
+          "batch_digest_sha256": "b8b5a674b1fa3e7e3e6e5bcef7289b5d283d1e85d6932a2d9d8b66592273b477",
+          "digest_matched": true,
+          "step1_loss": 7.88262414932251,
+          "max_module_grad_norm_rel_err": 4.6338071528070556e-07,
+          "worst_module": "layers.0.moe_hyper",
+          "output_kl_div": 0.0,
+          "passed": true
+        },
+        {
+          "bitmask": 7,
+          "enabled_patches": [
+            "supervised_chunked_ce",
+            "fused_hyper_connection",
+            "grouped_moe_and_fused_lora"
+          ],
+          "batch_digest_sha256": "b8b5a674b1fa3e7e3e6e5bcef7289b5d283d1e85d6932a2d9d8b66592273b477",
+          "digest_matched": true,
+          "step1_loss": 7.88262414932251,
+          "max_module_grad_norm_rel_err": 6.144874320639564e-07,
+          "worst_module": "layers.0.attn_hyper",
+          "output_kl_div": 0.0,
+          "passed": true
+        },
+        {
+          "bitmask": 8,
+          "enabled_patches": [
+            "selective_gc_planner"
+          ],
+          "batch_digest_sha256": "b8b5a674b1fa3e7e3e6e5bcef7289b5d283d1e85d6932a2d9d8b66592273b477",
+          "digest_matched": true,
+          "step1_loss": 7.88262414932251,
+          "max_module_grad_norm_rel_err": 0.0,
+          "worst_module": "",
+          "output_kl_div": 0.0,
+          "passed": true
+        },
+        {
+          "bitmask": 9,
+          "enabled_patches": [
+            "supervised_chunked_ce",
+            "selective_gc_planner"
+          ],
+          "batch_digest_sha256": "b8b5a674b1fa3e7e3e6e5bcef7289b5d283d1e85d6932a2d9d8b66592273b477",
+          "digest_matched": true,
+          "step1_loss": 7.88262414932251,
+          "max_module_grad_norm_rel_err": 9.292338095779653e-08,
+          "worst_module": "layers.1.mlp.experts.1.up_proj",
+          "output_kl_div": 0.0,
+          "passed": true
+        },
+        {
+          "bitmask": 10,
+          "enabled_patches": [
+            "fused_hyper_connection",
+            "selective_gc_planner"
+          ],
+          "batch_digest_sha256": "b8b5a674b1fa3e7e3e6e5bcef7289b5d283d1e85d6932a2d9d8b66592273b477",
+          "digest_matched": true,
+          "step1_loss": 7.88262414932251,
+          "max_module_grad_norm_rel_err": 4.6362804953407925e-07,
+          "worst_module": "layers.0.moe_hyper",
+          "output_kl_div": 0.0,
+          "passed": true
+        },
+        {
+          "bitmask": 11,
+          "enabled_patches": [
+            "supervised_chunked_ce",
+            "fused_hyper_connection",
+            "selective_gc_planner"
+          ],
+          "batch_digest_sha256": "b8b5a674b1fa3e7e3e6e5bcef7289b5d283d1e85d6932a2d9d8b66592273b477",
+          "digest_matched": true,
+          "step1_loss": 7.88262414932251,
+          "max_module_grad_norm_rel_err": 5.804271507399673e-07,
+          "worst_module": "layers.0.attn_hyper",
+          "output_kl_div": 0.0,
+          "passed": true
+        },
+        {
+          "bitmask": 12,
+          "enabled_patches": [
+            "grouped_moe_and_fused_lora",
+            "selective_gc_planner"
+          ],
+          "batch_digest_sha256": "b8b5a674b1fa3e7e3e6e5bcef7289b5d283d1e85d6932a2d9d8b66592273b477",
+          "digest_matched": true,
+          "step1_loss": 7.88262414932251,
+          "max_module_grad_norm_rel_err": 1.0062860176064344e-07,
+          "worst_module": "layers.0.moe_norm",
+          "output_kl_div": 0.0,
+          "passed": true
+        },
+        {
+          "bitmask": 13,
+          "enabled_patches": [
+            "supervised_chunked_ce",
+            "grouped_moe_and_fused_lora",
+            "selective_gc_planner"
+          ],
+          "batch_digest_sha256": "b8b5a674b1fa3e7e3e6e5bcef7289b5d283d1e85d6932a2d9d8b66592273b477",
+          "digest_matched": true,
+          "step1_loss": 7.88262414932251,
+          "max_module_grad_norm_rel_err": 9.292338095779653e-08,
+          "worst_module": "layers.1.mlp.experts.1.up_proj",
+          "output_kl_div": 0.0,
+          "passed": true
+        },
+        {
+          "bitmask": 14,
+          "enabled_patches": [
+            "fused_hyper_connection",
+            "grouped_moe_and_fused_lora",
+            "selective_gc_planner"
+          ],
+          "batch_digest_sha256": "b8b5a674b1fa3e7e3e6e5bcef7289b5d283d1e85d6932a2d9d8b66592273b477",
+          "digest_matched": true,
+          "step1_loss": 7.88262414932251,
+          "max_module_grad_norm_rel_err": 4.6338071528070556e-07,
+          "worst_module": "layers.0.moe_hyper",
+          "output_kl_div": 0.0,
+          "passed": true
+        },
+        {
+          "bitmask": 15,
+          "enabled_patches": [
+            "supervised_chunked_ce",
+            "fused_hyper_connection",
+            "grouped_moe_and_fused_lora",
+            "selective_gc_planner"
+          ],
+          "batch_digest_sha256": "b8b5a674b1fa3e7e3e6e5bcef7289b5d283d1e85d6932a2d9d8b66592273b477",
+          "digest_matched": true,
+          "step1_loss": 7.88262414932251,
+          "max_module_grad_norm_rel_err": 6.144874320639564e-07,
+          "worst_module": "layers.0.attn_hyper",
+          "output_kl_div": 0.0,
+          "passed": true
+        }
+      ],
+      "ref_loss_mean": 7.764659595489502,
+      "patched_loss_mean": 7.764659786224366,
+      "loss_mean_rel_delta": 2.4564484909252652e-08,
+      "geomean_speedup_4mad": 1.4375508639627654,
+      "per_shape_speedup_4mad": {
+        "32": 1.4588360893784382,
+        "48": 1.4165762017586105
+      },
+      "culprit_patches": [],
+      "batch_digests_sha256": [
+        "b8b5a674b1fa3e7e3e6e5bcef7289b5d283d1e85d6932a2d9d8b66592273b477",
+        "83b12bda6e95fbccb940f218bc485cf52d7f2da2508359001fbb47e9324ce198",
+        "7bacb08a24c15fd9f60477656e96fec8693f385c9e1d185be33c410b5b2ab474",
+        "7f76d77defaa26295094d793bad51cc79519288b7634b08a6edcafb389af7a24",
+        "b4a37092bb24e5bf3698537d0cb0c3e98c1a34de7a60d37158ba4fd85c030939"
+      ]
+    },
+    "stage4_rloo": {
+      "qwen4_moe_full_stack": {
+        "reward": 0.5654651081081644,
+        "rloo_advantage": 0.5654651081081644
+      },
+      "baseline_unpatched": {
+        "reward": 0.0,
+        "rloo_advantage": -0.2827325540540822
+      },
+      "reward_hacked_candidate": {
+        "reward": 0.0,
+        "rloo_advantage": -0.2827325540540822
+      }
+    }
+  }
+}

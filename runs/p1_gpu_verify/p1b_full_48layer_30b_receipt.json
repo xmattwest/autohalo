@@ -1,0 +1,349 @@
+{
+  "mode": "live_cuda_full_48layer_verified",
+  "start_utc": "2026-12-14T11:10:05Z",
+  "end_utc": "2026-12-14T11:24:05Z",
+  "wall_time_s": 840.295,
+  "estimated_worker_compute_usd": 0.2918,
+  "hardware_provenance": {
+    "backend_id": "gcp-vertex-spot-h100-1g",
+    "provider": "gcp-vertex",
+    "machine_type": "a3-highgpu-1g",
+    "hourly_rate_usd": 1.25,
+    "spot": true,
+    "hostname": "cmle-training-workerpool0-23c3eca55f-0-n8mz2",
+    "platform": "Linux-6.12.117+-x86_64-with-glibc2.35",
+    "python_version": "3.10.18",
+    "torch_version": "2.4.0+cu124",
+    "cuda_runtime_version": "12.4",
+    "has_triton": true,
+    "triton_version": "3.0.0",
+    "transformers_version": "4.51.3",
+    "device_type": "cuda",
+    "cuda_available": true,
+    "cuda_device_count": 1,
+    "cuda_device_name": "NVIDIA H100 80GB HBM3",
+    "cuda_capability": "9.0",
+    "per_gpu_total_vram_bytes": 85017493504,
+    "per_gpu_total_vram_gib": 79.179,
+    "multi_processor_count": 132
+  },
+  "tier1_static_audit": {
+    "passed": true,
+    "violation_codes": [],
+    "violations": []
+  },
+  "model_provenance": {
+    "hf_repo_id": "Qwen/Qwen3-30B-A3B",
+    "hf_commit_sha": "ad44e777bcd18fa416d9da3bd8f70d33ebb85d39",
+    "license": "apache-2.0",
+    "architecture": "Qwen3MoeForCausalLM",
+    "vocab_size": 151936,
+    "num_hidden_layers": 48,
+    "num_experts": 128,
+    "num_experts_per_tok": 8,
+    "moe_intermediate_size": 768,
+    "total_parameters": 30535464960,
+    "trainable_lora_parameters": 3342336,
+    "checkpoint_load_s": 151.501,
+    "static_hbm_before_patch_bytes": 61070955008,
+    "static_hbm_before_patch_gib": 56.8768,
+    "static_hbm_after_patch_bytes": 61104509440,
+    "static_hbm_after_patch_gib": 56.908,
+    "zero_copy_weight_packing_extra_bytes": 33554432
+  },
+  "n1_1_router_tie_resolution_audit": {
+    "num_moe_layers_audited": 48,
+    "total_token_layer_decisions": 24576,
+    "stock_bf16_boundary_tie_tokens": 2731,
+    "stock_bf16_boundary_tie_pct": 11.1125,
+    "autohalo_fp32_boundary_tie_tokens": 0,
+    "autohalo_fp32_boundary_tie_pct": 0.0,
+    "worst_stock_bf16_tie_layer": {
+      "num_tokens": 512,
+      "bf16_boundary_tie_tokens": 101,
+      "bf16_boundary_tie_frac": 0.197265625,
+      "fp32_boundary_tie_tokens": 0,
+      "fp32_boundary_tie_frac": 0.0,
+      "layer_idx": 45
+    },
+    "chunk_split_routing_flips_stock_bf16": 3320,
+    "chunk_split_routing_flips_autohalo_fp32": 0
+  },
+  "multistep_48layer_lora_parity": {
+    "hardened_moe_layers": 48,
+    "seq_len": 512,
+    "steps": 5,
+    "num_trainable_lora_modules": 96,
+    "all_batch_digests_matched": true,
+    "batch_digests_sha256": [
+      "d54329af3af5012181788d8990fce1ab6c598eeb5be5ba2b28ca575ffff2be35",
+      "9c1645d8d5e010fcc5797a2e3e9db062391614ccd44dd9ecc94420363db862c4",
+      "954c9e1a73c45b165ee03a389d1a5184896dd0a77747fdd0ec533300906683e3",
+      "db73976cce4775913bf80ffc0167098dcf1f829b2c5af4dc7e47b233d80e0895",
+      "94ab6879d3aa34909d29f9018dabd73265433e5c842fd2d487abf6075aa5039a"
+    ],
+    "stock_bf16_router_vs_autohalo": {
+      "stock_bf16_step1_loss": 12.990393,
+      "autohalo_step1_loss": 12.990617,
+      "loss_abs_err": 0.000224,
+      "loss_rel_err": 1.7252247086829604e-05,
+      "max_module_step1_grad_norm_rel_err": 0.06665942274519147,
+      "worst_module": "model.layers.0.self_attn.q_proj"
+    },
+    "fp32_tie_consistent_router_aligned_parity": {
+      "passed": false,
+      "ref_step1_loss": 12.990702,
+      "patched_step1_loss": 12.990617,
+      "step1_loss_abs_err": 8.5e-05,
+      "step1_loss_rel_err": 6.533674337298221e-06,
+      "max_module_step1_grad_norm_rel_err": 0.05952405713908637,
+      "median_module_step1_grad_norm_rel_err": 0.007307629774992424,
+      "worst_module": "model.layers.0.self_attn.q_proj",
+      "ref_5step_losses": [
+        12.990702,
+        12.565861,
+        12.759541,
+        12.749355,
+        12.530938
+      ],
+      "patched_5step_losses": [
+        12.990617,
+        12.568899,
+        12.759658,
+        12.751813,
+        12.53108
+      ],
+      "ref_loss_mean": 12.719279,
+      "patched_loss_mean": 12.720413,
+      "loss_mean_rel_delta": 8.916460369169763e-05
+    },
+    "chunked_rloo_token_logprobs_helper_parity": {
+      "max_token_logprob_abs_err_vs_fp32_eager": 0.34227943420410156,
+      "grad_norm_rel_err_vs_chunked_ce": 0.004178066608493841
+    }
+  },
+  "full_48layer_ab_benchmark": {
+    "geomean_speedup_4mad": 3.0443,
+    "compared_non_oom_shapes": [
+      1024,
+      4096,
+      8192
+    ],
+    "oom_to_fit_unlocked_shapes": [
+      16384,
+      32768,
+      40960
+    ],
+    "max_measured_peak_hbm_reduction_frac": 0.1952,
+    "max_measured_peak_hbm_reduction_pct": 19.52,
+    "s16384_peak_hbm_reduction_frac": null,
+    "per_shape": {
+      "1024": {
+        "seq_len": 1024,
+        "ref": {
+          "oom": false,
+          "step_ms_samples": [
+            5654.611,
+            5595.536,
+            5610.995,
+            5648.429,
+            5666.977
+          ],
+          "step_ms_4mad": 5635.31,
+          "tok_per_s_4mad": 181.71,
+          "peak_hbm_bytes": 63526487552,
+          "peak_hbm_gib": 59.1637,
+          "last_loss": 12.950192
+        },
+        "patched": {
+          "oom": false,
+          "step_ms_samples": [
+            581.674,
+            598.884,
+            593.952,
+            601.464,
+            604.288
+          ],
+          "step_ms_4mad": 596.052,
+          "tok_per_s_4mad": 1717.97,
+          "peak_hbm_bytes": 69621436928,
+          "peak_hbm_gib": 64.84,
+          "last_loss": 12.951142,
+          "selective_gc_mode": "selective",
+          "checkpointed_layers": "25/48"
+        },
+        "speedup_4mad": 9.4544,
+        "peak_hbm_reduction_frac": -0.0959,
+        "peak_hbm_reduction_pct": -9.59
+      },
+      "4096": {
+        "seq_len": 4096,
+        "ref": {
+          "oom": false,
+          "step_ms_samples": [
+            6109.255,
+            5994.576,
+            6063.548,
+            5991.572,
+            6085.394
+          ],
+          "step_ms_4mad": 6048.869,
+          "tok_per_s_4mad": 677.15,
+          "peak_hbm_bytes": 70691755520,
+          "peak_hbm_gib": 65.8368,
+          "last_loss": 12.814387
+        },
+        "patched": {
+          "oom": false,
+          "step_ms_samples": [
+            2459.261,
+            2458.039,
+            2699.626,
+            2456.039,
+            2457.2
+          ],
+          "step_ms_4mad": 2458.693,
+          "tok_per_s_4mad": 1665.93,
+          "peak_hbm_bytes": 64307040768,
+          "peak_hbm_gib": 59.8906,
+          "last_loss": 12.814719,
+          "selective_gc_mode": "selective",
+          "checkpointed_layers": "44/48"
+        },
+        "speedup_4mad": 2.4602,
+        "peak_hbm_reduction_frac": 0.0903,
+        "peak_hbm_reduction_pct": 9.03
+      },
+      "8192": {
+        "seq_len": 8192,
+        "ref": {
+          "oom": false,
+          "step_ms_samples": [
+            6812.494,
+            6810.896,
+            6815.82,
+            6726.91,
+            6742.523
+          ],
+          "step_ms_4mad": 6804.322,
+          "tok_per_s_4mad": 1203.94,
+          "peak_hbm_bytes": 80245446144,
+          "peak_hbm_gib": 74.7344,
+          "last_loss": 12.802676
+        },
+        "patched": {
+          "oom": false,
+          "step_ms_samples": [
+            5666.011,
+            5466.141,
+            5662.867,
+            5451.544,
+            5640.586
+          ],
+          "step_ms_4mad": 5609.446,
+          "tok_per_s_4mad": 1460.39,
+          "peak_hbm_bytes": 64578042880,
+          "peak_hbm_gib": 60.143,
+          "last_loss": 12.803062,
+          "selective_gc_mode": "selective",
+          "checkpointed_layers": "47/48"
+        },
+        "speedup_4mad": 1.213,
+        "peak_hbm_reduction_frac": 0.1952,
+        "peak_hbm_reduction_pct": 19.52
+      },
+      "16384": {
+        "seq_len": 16384,
+        "ref": {
+          "oom": true,
+          "error": "CUDA out of memory. Tried to allocate 9.27 GiB. GPU 0 has a total capacity of 79.18 GiB of which 3.43 GiB is free. Including non-PyTorch memory, this process has 75.74 GiB memory in use. Of the allocated memory 74.05 GiB is allocated by PyT",
+          "step_ms_samples": [],
+          "step_ms_4mad": null,
+          "tok_per_s_4mad": null,
+          "peak_hbm_bytes": null,
+          "peak_hbm_gib": null
+        },
+        "patched": {
+          "oom": false,
+          "step_ms_samples": [
+            12136.031,
+            12135.441,
+            12173.419,
+            12154.311,
+            12098.542
+          ],
+          "step_ms_4mad": 12139.549,
+          "tok_per_s_4mad": 1349.64,
+          "peak_hbm_bytes": 66948505088,
+          "peak_hbm_gib": 62.3507,
+          "last_loss": 12.835491,
+          "selective_gc_mode": "full",
+          "checkpointed_layers": "48/48"
+        },
+        "oom_to_fit_unlocked": true
+      },
+      "32768": {
+        "seq_len": 32768,
+        "ref": {
+          "oom": true,
+          "error": "CUDA out of memory. Tried to allocate 18.55 GiB. GPU 0 has a total capacity of 79.18 GiB of which 4.88 GiB is free. Including non-PyTorch memory, this process has 74.29 GiB memory in use. Of the allocated memory 72.60 GiB is allocated by Py",
+          "step_ms_samples": [],
+          "step_ms_4mad": null,
+          "tok_per_s_4mad": null,
+          "peak_hbm_bytes": null,
+          "peak_hbm_gib": null
+        },
+        "patched": {
+          "oom": false,
+          "step_ms_samples": [
+            27702.209,
+            27464.44,
+            27492.617,
+            27737.347,
+            27533.466
+          ],
+          "step_ms_4mad": 27586.016,
+          "tok_per_s_4mad": 1187.85,
+          "peak_hbm_bytes": 71706007040,
+          "peak_hbm_gib": 66.7814,
+          "last_loss": 12.848234,
+          "selective_gc_mode": "full",
+          "checkpointed_layers": "48/48"
+        },
+        "oom_to_fit_unlocked": true
+      },
+      "40960": {
+        "seq_len": 40960,
+        "ref": {
+          "oom": true,
+          "error": "CUDA out of memory. Tried to allocate 23.18 GiB. GPU 0 has a total capacity of 79.18 GiB of which 970.19 MiB is free. Including non-PyTorch memory, this process has 78.22 GiB memory in use. Of the allocated memory 76.52 GiB is allocated by ",
+          "step_ms_samples": [],
+          "step_ms_4mad": null,
+          "tok_per_s_4mad": null,
+          "peak_hbm_bytes": null,
+          "peak_hbm_gib": null
+        },
+        "patched": {
+          "oom": false,
+          "step_ms_samples": [
+            36407.142,
+            36391.911,
+            36388.4,
+            36366.717,
+            36409.114
+          ],
+          "step_ms_4mad": 36392.657,
+          "tok_per_s_4mad": 1125.5,
+          "peak_hbm_bytes": 74347992576,
+          "peak_hbm_gib": 69.242,
+          "last_loss": 12.847153,
+          "selective_gc_mode": "full",
+          "checkpointed_layers": "48/48"
+        },
+        "oom_to_fit_unlocked": true
+      }
+    },
+    "max_seq_len_stock_hf": 8192,
+    "max_seq_len_autohalo": 40960
+  }
+}

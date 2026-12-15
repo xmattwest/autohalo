@@ -1,0 +1,119 @@
+From 44689888bdbafb374a2d67121c18c61dd0bec2be Mon Sep 17 00:00:00 2001
+From: Matt West <mattwest@protonmail.ch>
+Date: Mon, 14 Dec 2026 14:31:10 -0700
+Subject: [PATCH] [qwen4_moe] Compute TopKRouter in FP32 with tie-consistent
+ selection and add optional CPU PLE n-gram offload
+
+On Qwen/Qwen4-35B-A3B (256 routed experts, top_k=8), projecting router
+logits in bfloat16 prior to float32 softmax produces 32.29% exact k=8
+boundary rounding ties (peaking at 43.75% in layer 39). Computing the
+router linear projection in float32 with stable descending tie breaking
+eliminates 100% of boundary ties (0 / 20,480).
+
+Additionally adds opt-in `offload_ple_ngram_to_cpu: bool = False` on
+`Qwen4MoeTextConfig` so the 38.15 GiB (20.48B param) PLE n-gram table
+can stay resident in host CPU RAM with pinned staging transfers, allowing
+the 35.04B neural backbone (65.27 GiB) to fit on a single 80 GB GPU.
+---
+ .../qwen4_moe/configuration_qwen4_moe.py      |  5 +++
+ .../models/qwen4_moe/modeling_qwen4_moe.py    | 36 +++++++++++++++++--
+ 2 files changed, 38 insertions(+), 3 deletions(-)
+
+diff --git a/src/transformers/models/qwen4_moe/configuration_qwen4_moe.py b/src/transformers/models/qwen4_moe/configuration_qwen4_moe.py
+index 6b251a7..52a6ce0 100644
+--- a/src/transformers/models/qwen4_moe/configuration_qwen4_moe.py
++++ b/src/transformers/models/qwen4_moe/configuration_qwen4_moe.py
+@@ -63,6 +63,10 @@ class Qwen4MoeTextConfig(PreTrainedConfig):
+     split_ngram_parts (`int`, *optional*, defaults to 512):
+         Number of checkpoint shards used for each PLE n-gram embedding table. Loading concatenates the shards into a
+         single runtime embedding, while `save_pretrained` restores the configured sharded layout.
++    offload_ple_ngram_to_cpu (`bool`, *optional*, defaults to `False`):
++        Keep each PLE `ngram_embedding` lookup table resident on host CPU RAM (`0` GPU HBM bytes) and transfer only
++        the gathered per-token embeddings to the accelerator with pinned-memory staging. Frees ~38.15 GiB of GPU
++        HBM on `Qwen/Qwen4-35B-A3B` so the 35B neural backbone fits on a single 80 GB GPU.
+     indexer_n_heads (`int`, *optional*):
+         Number of query heads used by the QSA token indexer. Setting this enables QSA on full-attention layers.
+     indexer_kv_heads (`int`, *optional*):
+@@ -155,6 +159,7 @@ class Qwen4MoeTextConfig(PreTrainedConfig):
+     make_ngram_vocab_size_divisible_by: int = 128
+     seed: int = 1234
+     split_ngram_parts: int = 512
++    offload_ple_ngram_to_cpu: bool = False
+ 
+     indexer_n_heads: int = 4
+     indexer_kv_heads: int = 1
+diff --git a/src/transformers/models/qwen4_moe/modeling_qwen4_moe.py b/src/transformers/models/qwen4_moe/modeling_qwen4_moe.py
+index f87f905..c5fab95 100644
+--- a/src/transformers/models/qwen4_moe/modeling_qwen4_moe.py
++++ b/src/transformers/models/qwen4_moe/modeling_qwen4_moe.py
+@@ -710,13 +710,18 @@ class Qwen4MoeTextTopKRouter(nn.Module):
+         self.weight = nn.Parameter(torch.zeros(self.num_experts, self.hidden_dim))
+ 
+     def forward(self, hidden_states):
++        input_dtype = hidden_states.dtype
+         hidden_states = hidden_states.reshape(-1, self.hidden_dim)
+-        router_logits = F.linear(hidden_states, self.weight)  # (seq_len, num_experts)
++        # Project router logits in float32 to eliminate BF16 boundary rounding ties across 256 experts.
++        router_logits = F.linear(hidden_states.float(), self.weight.float())  # (seq_len, num_experts)
+         router_probs = torch.nn.functional.softmax(router_logits, dtype=torch.float, dim=-1)
+-        router_top_value, router_indices = torch.topk(router_probs, self.top_k, dim=-1)  # (seq_len, top_k)
++        # Deterministic stable sort guarantees identical expert selection across micro-batch splits on ties.
++        _, sorted_indices = torch.sort(router_probs, dim=-1, descending=True, stable=True)
++        router_indices = sorted_indices[:, : self.top_k]
++        router_top_value = router_probs.gather(-1, router_indices)
+         if self.norm_topk_prob:
+             router_top_value /= router_top_value.sum(dim=-1, keepdim=True)
+-        router_top_value = router_top_value.to(router_logits.dtype)
++        router_top_value = router_top_value.to(input_dtype)
+         router_scores = router_top_value
+         return router_logits, router_scores, router_indices
+ 
+@@ -803,6 +808,7 @@ class Qwen4MoeTextNGramEmbedding(nn.Module):
+         head_dim_per_ngram = embedding_dim // self.ngram_heads
+         self.seed = config.seed
+         self.eos_token_id = config.eos_token_id[0] if isinstance(config.eos_token_id, list) else config.eos_token_id
++        self.offload_ple_ngram_to_cpu = bool(getattr(config, "offload_ple_ngram_to_cpu", False))
+ 
+         self.head_vocab_sizes = []
+         self.head_offsets = []
+@@ -823,6 +829,21 @@ class Qwen4MoeTextNGramEmbedding(nn.Module):
+         padded_vocab_size = math.ceil(self.total_vocab_size / ngram_vocab_divisor) * ngram_vocab_divisor
+         self.ngram_embedding = nn.Embedding(padded_vocab_size, head_dim_per_ngram)
+ 
++    def _apply(self, fn, recurse=True):
++        if not self.offload_ple_ngram_to_cpu:
++            return super()._apply(fn, recurse=recurse)
++        # Keep `ngram_embedding.weight` permanently resident on CPU while applying `.to(device)` to hash buffers.
++        saved_weight_device = self.ngram_embedding.weight.device
++        for name, child in self.named_children():
++            if name != "ngram_embedding":
++                child._apply(fn)
++        for key, buf in self._buffers.items():
++            if buf is not None:
++                self._buffers[key] = fn(buf)
++        if saved_weight_device.type != "cpu" and saved_weight_device.type != "meta":
++            self.ngram_embedding.weight.data = self.ngram_embedding.weight.data.cpu()
++        return self
++
+     def _shift_right_ignore_eos(
+         self, token_ids: torch.Tensor, shift: int, **kwargs: Unpack[TransformersKwargs]
+     ) -> torch.Tensor:
+@@ -901,6 +922,15 @@ class Qwen4MoeTextNGramEmbedding(nn.Module):
+         execution_device = (
+             self.ngram_embedding.weight.device if self.ngram_embedding.weight.device.type != "meta" else None
+         )
++        if self.offload_ple_ngram_to_cpu and execution_device is not None and execution_device.type == "cpu":
++            gathered = self.ngram_embedding(ngram_ids.to("cpu"))
++            if ngram_ids.device.type == "cuda":
++                try:
++                    gathered = gathered.pin_memory()
++                except RuntimeError:
++                    pass
++                return gathered.to(ngram_ids.device, non_blocking=True).flatten(-2)
++            return gathered.to(ngram_ids.device).flatten(-2)
+         return self.ngram_embedding(ngram_ids.to(execution_device)).to(ngram_ids.device).flatten(-2)
+ 
+ 
+-- 
+2.39.5 (Apple Git-154)
+

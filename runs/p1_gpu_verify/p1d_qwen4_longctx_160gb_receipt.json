@@ -1,0 +1,282 @@
+{
+  "mode": "live_cuda_qwen4_longctx_160gb_verified",
+  "start_utc": "2026-12-14T22:25:23Z",
+  "end_utc": "2026-12-14T22:53:30Z",
+  "wall_time_s": 1686.554,
+  "estimated_worker_compute_usd": 1.0307,
+  "hardware_provenance": {
+    "backend_id": "gcp-vertex-spot-a100-80gb-2g-useast4",
+    "provider": "gcp-vertex",
+    "machine_type": "a2-ultragpu-2g",
+    "hourly_rate_usd": 2.2,
+    "spot": true,
+    "hostname": "cmle-training-workerpool0-45687ee3ea-0-jsq4c",
+    "platform": "Linux-6.12.117+-x86_64-with-glibc2.35",
+    "python_version": "3.11.13",
+    "torch_version": "2.8.0+cu126",
+    "cuda_runtime_version": "12.6",
+    "has_triton": true,
+    "triton_version": "3.4.0",
+    "transformers_version": "5.28.0.dev0",
+    "device_type": "cuda",
+    "cuda_available": true,
+    "cuda_device_count": 2,
+    "cuda_device_name": "NVIDIA A100-SXM4-80GB",
+    "cuda_capability": "8.0",
+    "per_gpu_total_vram_bytes": 85093777408,
+    "per_gpu_total_vram_gib": 79.25,
+    "multi_processor_count": 108,
+    "total_cuda_vram_gib": 158.5,
+    "per_gpu_vram_gib": [
+      79.25,
+      79.25
+    ]
+  },
+  "tier1_static_audit": {
+    "passed": true,
+    "violation_codes": [],
+    "violations": []
+  },
+  "placement": {
+    "hf_repo_id": "Qwen/Qwen4-35B-A3B",
+    "hf_commit_sha": "c93e56b88723044caa5fb44d752795e41f7a0cc8",
+    "sharding_mode": "balanced_2gpu",
+    "offload_ple_ngram_to_cpu": true,
+    "checkpoint_load_s": 578.567,
+    "num_lora_modules": 90,
+    "static_hbm_before_per_gpu_gib": {
+      "cuda:0": 32.6521,
+      "cuda:1": 32.6207
+    },
+    "static_hbm_after_per_gpu_gib": {
+      "cuda:0": 32.6521,
+      "cuda:1": 32.6207
+    },
+    "gc_layers_after_warmup": 40,
+    "gc_layers_after_sweep": 40,
+    "bridge_info": {
+      "installed": true,
+      "unique_devices": [
+        "cuda:0",
+        "cuda:1"
+      ],
+      "bridged_modules": [
+        "model.embed_tokens",
+        "model.layers.0",
+        "model.layers.1",
+        "model.layers.2",
+        "model.layers.3",
+        "model.layers.4",
+        "model.layers.5",
+        "model.layers.6",
+        "model.layers.7",
+        "model.layers.8",
+        "model.layers.9",
+        "model.layers.10",
+        "model.layers.11",
+        "model.layers.12",
+        "model.layers.13",
+        "model.layers.14",
+        "model.layers.15",
+        "model.layers.16",
+        "model.layers.17",
+        "model.layers.18",
+        "model.layers.19",
+        "model.layers.20",
+        "model.layers.21",
+        "model.layers.22",
+        "model.layers.23",
+        "model.layers.24",
+        "model.layers.25",
+        "model.layers.26",
+        "model.layers.27",
+        "model.layers.28",
+        "model.layers.29",
+        "model.layers.30",
+        "model.layers.31",
+        "model.layers.32",
+        "model.layers.33",
+        "model.layers.34",
+        "model.layers.35",
+        "model.layers.36",
+        "model.layers.37",
+        "model.layers.38",
+        "model.layers.39",
+        "model.hyper_connection_mixer",
+        "lm_head"
+      ]
+    },
+    "applied_patch_summary": {
+      "has_triton": true,
+      "chunk_rows": 1024,
+      "max_tokens_per_dispatch": 2048,
+      "heavy_expert_token_cap": 128,
+      "fp32_router": true,
+      "tie_consistent_topk": true,
+      "router_tie_eps": 0.0,
+      "hyper_connection_sites": 81,
+      "grouped_moe_layers": 40,
+      "fused_lora_modules": 90,
+      "ngram_offload_path": "model.layers.1.ple.ple_embedding.ngram_embedding",
+      "ngram_offload_bytes": 40960917504,
+      "selective_gc_layers": 40
+    }
+  },
+  "longctx_ab_benchmark": {
+    "eval_shapes": [
+      8192,
+      16384,
+      32768,
+      65536
+    ],
+    "compared_non_oom_shapes": [
+      8192
+    ],
+    "oom_to_fit_unlocked_shapes": [
+      16384,
+      32768
+    ],
+    "geomean_speedup_4mad": 1.4061,
+    "max_seq_len_stock_hf": 8192,
+    "max_seq_len_autohalo": 32768,
+    "stock_hf_by_shape": {
+      "8192": {
+        "oom": false,
+        "step_ms_samples": [
+          18880.805,
+          18855.913,
+          19018.527
+        ],
+        "step_ms_4mad": 18905.697,
+        "tok_per_s_4mad": 433.31,
+        "peak_hbm_per_gpu_gib": {
+          "cuda:0": 38.2648,
+          "cuda:1": 62.2056
+        },
+        "peak_hbm_total_gib": 100.4704,
+        "last_loss": 12.915176
+      },
+      "16384": {
+        "oom": true,
+        "error": "CUDA out of memory. Tried to allocate 15.16 GiB. GPU 1 has a total capacity of 79.25 GiB of which 12.73 GiB is free. Including non-PyTorch memory, this process has 66.51 GiB memory in use. Of the allocated memory 65.31 GiB is allocated by P",
+        "step_ms_samples": [],
+        "step_ms_4mad": null,
+        "tok_per_s_4mad": null,
+        "peak_hbm_per_gpu_gib": {},
+        "peak_hbm_total_gib": null
+      },
+      "32768": {
+        "oom": true,
+        "error": "CUDA out of memory. Tried to allocate 30.31 GiB. GPU 1 has a total capacity of 79.25 GiB of which 14.23 GiB is free. Including non-PyTorch memory, this process has 65.01 GiB memory in use. Of the allocated memory 63.89 GiB is allocated by P",
+        "step_ms_samples": [],
+        "step_ms_4mad": null,
+        "tok_per_s_4mad": null,
+        "peak_hbm_per_gpu_gib": {},
+        "peak_hbm_total_gib": null
+      },
+      "65536": {
+        "oom": true,
+        "error": "CUDA out of memory. Tried to allocate 4.00 GiB. GPU 0 has a total capacity of 79.25 GiB of which 3.67 GiB is free. Including non-PyTorch memory, this process has 75.57 GiB memory in use. Of the allocated memory 74.58 GiB is allocated by PyT",
+        "step_ms_samples": [],
+        "step_ms_4mad": null,
+        "tok_per_s_4mad": null,
+        "peak_hbm_per_gpu_gib": {},
+        "peak_hbm_total_gib": null
+      }
+    },
+    "autohalo_by_shape": {
+      "8192": {
+        "oom": false,
+        "step_ms_samples": [
+          13299.944,
+          13117.988,
+          13917.549
+        ],
+        "step_ms_4mad": 13445.16,
+        "tok_per_s_4mad": 609.29,
+        "peak_hbm_per_gpu_gib": {
+          "cuda:0": 38.4924,
+          "cuda:1": 38.4671
+        },
+        "peak_hbm_total_gib": 76.9595,
+        "last_loss": 12.917163
+      },
+      "16384": {
+        "oom": false,
+        "step_ms_samples": [
+          29202.295,
+          28756.249,
+          28722.706
+        ],
+        "step_ms_4mad": 28789.792,
+        "tok_per_s_4mad": 569.09,
+        "peak_hbm_per_gpu_gib": {
+          "cuda:0": 44.5284,
+          "cuda:1": 44.5133
+        },
+        "peak_hbm_total_gib": 89.0417,
+        "last_loss": 12.888149
+      },
+      "32768": {
+        "oom": false,
+        "step_ms_samples": [
+          69371.531,
+          69046.462,
+          69675.219
+        ],
+        "step_ms_4mad": 69364.404,
+        "tok_per_s_4mad": 472.4,
+        "peak_hbm_per_gpu_gib": {
+          "cuda:0": 57.3889,
+          "cuda:1": 57.39
+        },
+        "peak_hbm_total_gib": 114.7789,
+        "last_loss": 12.911451
+      },
+      "65536": {
+        "oom": true,
+        "error": "CUDA out of memory. Tried to allocate 4.00 GiB. GPU 0 has a total capacity of 79.25 GiB of which 3.48 GiB is free. Including non-PyTorch memory, this process has 75.76 GiB memory in use. Of the allocated memory 74.77 GiB is allocated by PyT",
+        "step_ms_samples": [],
+        "step_ms_4mad": null,
+        "tok_per_s_4mad": null,
+        "peak_hbm_per_gpu_gib": {},
+        "peak_hbm_total_gib": null
+      }
+    }
+  },
+  "longctx_lora_convergence_proof": {
+    "seq_len": 32768,
+    "steps": 3,
+    "batch_digest_sha256": "c76586a795128cd2e3ddd58cdd026a3173fe914f5b5ee313a9783723c996b2b9",
+    "all_steps_finite": true,
+    "loss_decreased": true,
+    "step_records": [
+      {
+        "step": 1,
+        "loss": 12.906941,
+        "grad_l2_norm": 0.677868,
+        "step_ms": 69209.79,
+        "all_finite": true
+      },
+      {
+        "step": 2,
+        "loss": 12.812738,
+        "grad_l2_norm": 0.434895,
+        "step_ms": 69461.36,
+        "all_finite": true
+      },
+      {
+        "step": 3,
+        "loss": 12.756025,
+        "grad_l2_norm": 0.380469,
+        "step_ms": 67415.81,
+        "all_finite": true
+      }
+    ],
+    "peak_hbm_per_gpu_gib": {
+      "cuda:0": 57.399,
+      "cuda:1": 57.4002
+    },
+    "peak_hbm_total_gib": 114.7992
+  }
+}

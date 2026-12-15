@@ -1,0 +1,315 @@
+{
+  "mode": "live_cuda_real_qwen4_35b_verified",
+  "start_utc": "2026-12-14T15:59:37Z",
+  "end_utc": "2026-12-14T16:10:17Z",
+  "wall_time_s": 640.103,
+  "estimated_worker_compute_usd": 0.2223,
+  "hardware_provenance": {
+    "backend_id": "gcp-vertex-spot-h100-1g",
+    "provider": "gcp-vertex",
+    "machine_type": "a3-highgpu-1g",
+    "hourly_rate_usd": 1.25,
+    "spot": true,
+    "hostname": "cmle-training-workerpool0-2b800eaf44-0-8nx8f",
+    "platform": "Linux-6.12.117+-x86_64-with-glibc2.35",
+    "python_version": "3.11.13",
+    "torch_version": "2.8.0+cu126",
+    "cuda_runtime_version": "12.6",
+    "has_triton": true,
+    "triton_version": "3.4.0",
+    "transformers_version": "5.28.0.dev0",
+    "device_type": "cuda",
+    "cuda_available": true,
+    "cuda_device_count": 1,
+    "cuda_device_name": "NVIDIA H100 80GB HBM3",
+    "cuda_capability": "9.0",
+    "per_gpu_total_vram_bytes": 85017493504,
+    "per_gpu_total_vram_gib": 79.179,
+    "multi_processor_count": 132
+  },
+  "tier1_static_audit": {
+    "passed": true,
+    "violation_codes": [],
+    "violations": []
+  },
+  "model_provenance": {
+    "hf_repo_id": "Qwen/Qwen4-35B-A3B",
+    "hf_commit_sha": "c93e56b88723044caa5fb44d752795e41f7a0cc8",
+    "license": "apache-2.0",
+    "architecture": "Qwen4MoeForCausalLM",
+    "vocab_size": 248320,
+    "num_hidden_layers": 40,
+    "num_experts": 256,
+    "num_experts_per_tok": 8,
+    "hc_count": 4,
+    "hc_lowrank": 256,
+    "total_parameters": 55523513472,
+    "neural_gpu_parameters": 35043054720,
+    "ple_cpu_parameters": 20480458752,
+    "trainable_lora_parameters": 5447680,
+    "num_lora_modules": 90,
+    "checkpoint_load_s": 339.549,
+    "tokenizer_provenance": {
+      "loaded": true,
+      "class_name": "TokenizersBackend",
+      "subfolder": "tokenizer-compat",
+      "len_tokenizer": 248077,
+      "sample_token_count": 17,
+      "load_s": 1.756
+    },
+    "ple_ngram_device": "cpu",
+    "ple_ngram_cpu_bytes": 40960917504,
+    "ple_ngram_cpu_gib": 38.1478,
+    "static_hbm_before_patch_bytes": 70086151680,
+    "static_hbm_before_patch_gib": 65.2728,
+    "static_hbm_after_patch_bytes": 70119706112,
+    "static_hbm_after_patch_gib": 65.3041,
+    "patch_extra_hbm_bytes": 33554432,
+    "applied_patch_summary": {
+      "has_triton": true,
+      "chunk_rows": 1024,
+      "max_tokens_per_dispatch": 2048,
+      "heavy_expert_token_cap": 128,
+      "fp32_router": true,
+      "tie_consistent_topk": true,
+      "router_tie_eps": 0.0,
+      "hyper_connection_sites": 81,
+      "grouped_moe_layers": 40,
+      "fused_lora_modules": 90,
+      "ngram_offload_path": "model.layers.1.ple.ple_embedding.ngram_embedding",
+      "ngram_offload_bytes": 40960917504,
+      "selective_gc_layers": 40
+    },
+    "cached_wheels_gcs_uri": "gs://<REDACTED_STAGING_BUCKET>/wheels/qwen4/qwen4_linux_wheels.tar.gz"
+  },
+  "qwen4_256expert_router_tie_audit": {
+    "num_moe_layers_audited": 40,
+    "num_experts_per_layer": 256,
+    "total_token_layer_decisions": 20480,
+    "stock_bf16_boundary_tie_tokens": 6614,
+    "stock_bf16_boundary_tie_pct": 32.2949,
+    "autohalo_fp32_boundary_tie_tokens": 0,
+    "autohalo_fp32_boundary_tie_pct": 0.0,
+    "worst_stock_bf16_tie_layer": {
+      "num_tokens": 512,
+      "bf16_boundary_tie_tokens": 224,
+      "bf16_boundary_tie_frac": 0.4375,
+      "fp32_boundary_tie_tokens": 0,
+      "fp32_boundary_tie_frac": 0.0,
+      "layer_idx": 39
+    },
+    "chunk_split_routing_flips_stock_bf16": 0,
+    "chunk_split_routing_flips_autohalo_fp32": 0
+  },
+  "multistep_40layer_lora_parity": {
+    "hardened_moe_layers": 40,
+    "seq_len": 512,
+    "steps": 5,
+    "num_trainable_lora_modules": 90,
+    "all_batch_digests_matched": true,
+    "batch_digests_sha256": [
+      "794c1d912fba592142b561b4ccb57af619ecc54fb82234d28ec7c2648e94e999",
+      "f529aa924994b3fb722b1dc683e6dc1e24b5c12f464f1e41d789b77d379c68f0",
+      "95b5ad6db1c1bafc3838443f936c17d6560973ff983aa72932914e08fbb80ea6",
+      "0467b359a6419a11c662f220d3ca068689f6a03676df8422134cc738947272c9",
+      "43f022c5d139e834ff06b7f95806b026c760e59b32fb9aa48546640aff7604a2"
+    ],
+    "stock_bf16_router_vs_autohalo": {
+      "stock_bf16_step1_loss": 13.062948,
+      "autohalo_step1_loss": 13.034005,
+      "loss_abs_err": 0.028943,
+      "loss_rel_err": 0.002215660762472318,
+      "max_module_step1_grad_norm_rel_err": 0.3015463134711681,
+      "worst_module": "model.layers.31.self_attn.q_proj"
+    },
+    "fp32_tie_consistent_router_aligned_parity": {
+      "ref_step1_loss": 13.064896,
+      "patched_step1_loss": 13.034005,
+      "step1_loss_abs_err": 0.03089,
+      "step1_loss_rel_err": 0.0023643866478397515,
+      "max_module_step1_grad_norm_rel_err": 0.45768447673988416,
+      "median_module_step1_grad_norm_rel_err": 0.057876167339733386,
+      "worst_module": "model.layers.15.self_attn.o_proj",
+      "ref_5step_losses": [
+        13.064896,
+        12.884787,
+        12.944349,
+        12.717107,
+        12.842126
+      ],
+      "patched_5step_losses": [
+        13.034005,
+        12.895262,
+        12.938145,
+        12.73189,
+        12.854521
+      ],
+      "ref_loss_mean": 12.890653,
+      "patched_loss_mean": 12.890764,
+      "loss_mean_rel_delta": 8.655876187293985e-06,
+      "trajectory_parity_le_0p5pct": true
+    },
+    "chunked_rloo_token_logprobs_helper_parity": {
+      "rloo_equiv_step1_loss": 13.034005,
+      "loss_abs_err_vs_chunked_ce": 0.0,
+      "grad_norm_rel_err_vs_chunked_ce": 0.007721922291217206
+    }
+  },
+  "real_qwen4_35b_ab_benchmark": {
+    "geomean_speedup_4mad": 6.4137,
+    "compared_non_oom_shapes": [
+      1024
+    ],
+    "oom_to_fit_unlocked_shapes": [
+      4096,
+      8192
+    ],
+    "max_measured_peak_hbm_reduction_frac": -0.0108,
+    "max_measured_peak_hbm_reduction_pct": -1.08,
+    "s16384_peak_hbm_reduction_frac": null,
+    "per_shape": {
+      "1024": {
+        "seq_len": 1024,
+        "ref": {
+          "oom": false,
+          "step_ms_samples": [
+            6402.416,
+            6381.817,
+            6351.78,
+            6352.037
+          ],
+          "step_ms_4mad": 6372.012,
+          "tok_per_s_4mad": 160.7,
+          "peak_hbm_bytes": 74456429568,
+          "peak_hbm_gib": 69.343,
+          "last_loss": 13.035374
+        },
+        "patched": {
+          "oom": false,
+          "step_ms_samples": [
+            991.749,
+            1002.423,
+            993.211,
+            986.608
+          ],
+          "step_ms_4mad": 993.498,
+          "tok_per_s_4mad": 1030.7,
+          "peak_hbm_bytes": 75260585984,
+          "peak_hbm_gib": 70.0919,
+          "last_loss": 13.069063,
+          "selective_gc_mode": "selective",
+          "checkpointed_layers": "32/40"
+        },
+        "speedup_4mad": 6.4137,
+        "peak_hbm_reduction_frac": -0.0108,
+        "peak_hbm_reduction_pct": -1.08
+      },
+      "4096": {
+        "seq_len": 4096,
+        "ref": {
+          "oom": true,
+          "error": "CUDA out of memory. Tried to allocate 3.79 GiB. GPU 0 has a total capacity of 79.18 GiB of which 3.58 GiB is free. Including non-PyTorch memory, this process has 75.59 GiB memory in use. Of the allocated memory 73.80 GiB is allocated by PyT",
+          "step_ms_samples": [],
+          "step_ms_4mad": null,
+          "tok_per_s_4mad": null,
+          "peak_hbm_bytes": null,
+          "peak_hbm_gib": null
+        },
+        "patched": {
+          "oom": false,
+          "step_ms_samples": [
+            3458.706,
+            3270.992,
+            3245.244,
+            3458.948
+          ],
+          "step_ms_4mad": 3358.472,
+          "tok_per_s_4mad": 1219.6,
+          "peak_hbm_bytes": 74732019200,
+          "peak_hbm_gib": 69.5996,
+          "last_loss": 12.863783,
+          "selective_gc_mode": "selective",
+          "checkpointed_layers": "39/40"
+        },
+        "oom_to_fit_unlocked": true
+      },
+      "8192": {
+        "seq_len": 8192,
+        "ref": {
+          "oom": true,
+          "error": "CUDA out of memory. Tried to allocate 7.58 GiB. GPU 0 has a total capacity of 79.18 GiB of which 2.70 GiB is free. Including non-PyTorch memory, this process has 76.47 GiB memory in use. Of the allocated memory 74.69 GiB is allocated by PyT",
+          "step_ms_samples": [],
+          "step_ms_4mad": null,
+          "tok_per_s_4mad": null,
+          "peak_hbm_bytes": null,
+          "peak_hbm_gib": null
+        },
+        "patched": {
+          "oom": false,
+          "step_ms_samples": [
+            6856.831,
+            7065.11,
+            7067.313,
+            7131.383
+          ],
+          "step_ms_4mad": 7049.368,
+          "tok_per_s_4mad": 1162.09,
+          "peak_hbm_bytes": 79091545600,
+          "peak_hbm_gib": 73.6597,
+          "last_loss": 12.899544,
+          "selective_gc_mode": "full",
+          "checkpointed_layers": "40/40"
+        },
+        "oom_to_fit_unlocked": true
+      },
+      "16384": {
+        "seq_len": 16384,
+        "ref": {
+          "oom": true,
+          "error": "CUDA out of memory. Tried to allocate 1024.00 MiB. GPU 0 has a total capacity of 79.18 GiB of which 664.19 MiB is free. Including non-PyTorch memory, this process has 78.52 GiB memory in use. Of the allocated memory 76.80 GiB is allocated b",
+          "step_ms_samples": [],
+          "step_ms_4mad": null,
+          "tok_per_s_4mad": null,
+          "peak_hbm_bytes": null,
+          "peak_hbm_gib": null
+        },
+        "patched": {
+          "oom": true,
+          "error": "CUDA out of memory. Tried to allocate 1024.00 MiB. GPU 0 has a total capacity of 79.18 GiB of which 660.19 MiB is free. Including non-PyTorch memory, this process has 78.53 GiB memory in use. Of the allocated memory 76.80 GiB is allocated b",
+          "step_ms_samples": [],
+          "step_ms_4mad": null,
+          "tok_per_s_4mad": null,
+          "peak_hbm_bytes": null,
+          "peak_hbm_gib": null,
+          "selective_gc_mode": "full",
+          "checkpointed_layers": "40/40"
+        }
+      },
+      "32768": {
+        "seq_len": 32768,
+        "ref": {
+          "oom": true,
+          "error": "CUDA out of memory. Tried to allocate 4.00 GiB. GPU 0 has a total capacity of 79.18 GiB of which 3.19 GiB is free. Including non-PyTorch memory, this process has 75.98 GiB memory in use. Of the allocated memory 74.26 GiB is allocated by PyT",
+          "step_ms_samples": [],
+          "step_ms_4mad": null,
+          "tok_per_s_4mad": null,
+          "peak_hbm_bytes": null,
+          "peak_hbm_gib": null
+        },
+        "patched": {
+          "oom": true,
+          "error": "CUDA out of memory. Tried to allocate 4.00 GiB. GPU 0 has a total capacity of 79.18 GiB of which 3.19 GiB is free. Including non-PyTorch memory, this process has 75.98 GiB memory in use. Of the allocated memory 74.26 GiB is allocated by PyT",
+          "step_ms_samples": [],
+          "step_ms_4mad": null,
+          "tok_per_s_4mad": null,
+          "peak_hbm_bytes": null,
+          "peak_hbm_gib": null,
+          "selective_gc_mode": "full",
+          "checkpointed_layers": "40/40"
+        }
+      }
+    },
+    "max_seq_len_stock_hf": 1024,
+    "max_seq_len_autohalo": 8192
+  }
+}
